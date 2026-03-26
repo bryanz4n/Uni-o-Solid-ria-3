@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>União Solidária - Plataforma de ONGs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            height: 10px;
+            width: 10px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-select {
+            transition: all 0.2s ease;
+            border: 2px solid #f3f4f6;
+        }
+        .card-select.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            transform: scale(1.02);
+        }
+
+        .payment-card {
+            transition: all 0.2s ease;
+            border: 2px solid #f3f4f6;
+            cursor: pointer;
+        }
+        .payment-card.selected {
+            border-color: #10b981;
+            background-color: #f0fdf4;
+        }
+
+        .cause-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .cause-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .progress-bar {
+            transition: width 1s ease-in-out;
+        }
+
+        @media (max-width: 640px) {
+            .hero-text { font-size: 2rem; }
+            .btn-mobile { width: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navegação -->
+    <nav class="sticky top-0 z-50 glass-card shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="showTab('home')">
+                    <i class="fas fa-hand-holding-heart text-blue-600 text-2xl"></i>
+                    <span class="font-bold text-lg md:text-xl tracking-tight text-blue-900">UniãoSolidária</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="showTab('home')" class="hover:text-blue-600 font-medium transition text-gray-600">Início</button>
+                    <button onclick="showTab('donate')" class="hover:text-blue-600 font-medium transition text-gray-600">Doar</button>
+                    <button onclick="showTab('volunteer')" class="hover:text-blue-600 font-medium transition text-gray-600">Ser Voluntário</button>
+                    <button onclick="showTab('help')" class="hover:text-blue-600 font-medium transition text-gray-600">Pedir Ajuda</button>
+                    <button onclick="showTab('register')" class="hover:text-blue-600 font-medium transition text-gray-600">Registrar ONG</button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative cursor-pointer" onclick="toggleNotifications()">
+                        <i class="fas fa-bell text-gray-600 text-xl"></i>
+                        <span class="notification-dot" id="notif-dot"></span>
+                        
+                        <div id="notif-dropdown" class="hidden absolute right-0 mt-3 w-64 md:w-72 bg-white rounded-xl shadow-xl border p-4">
+                            <h4 class="font-bold border-b pb-2 mb-2 text-gray-800 text-sm">Notificações</h4>
+                            <div class="space-y-3">
+                                <div class="flex gap-3 text-sm p-2 bg-blue-50 rounded-lg">
+                                    <div class="w-2 h-2 bg-blue-600 rounded-full mt-1.5 flex-shrink-0"></div>
+                                    <p class="text-gray-700">Nova campanha de agasalhos iniciada!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ABA: INÍCIO -->
+    <main id="tab-home" class="tab-content active">
+        <section class="relative h-[450px] md:h-[500px] flex items-center justify-center overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80" alt="Crianças Sorrindo" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/60"></div>
+            <div class="relative z-10 text-center text-white px-6 max-w-3xl">
+                <h1 class="text-3xl md:text-6xl font-bold mb-4 hero-text">Mude o mundo hoje.</h1>
+                <p class="text-base md:text-xl mb-8 opacity-90">Sua ajuda chega onde mais precisa, com total transparência.</p>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <button onclick="showTab('donate')" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 btn-mobile shadow-lg">
+                        <i class="fas fa-heart"></i> Quero Doar
+                    </button>
+                    <button onclick="showTab('volunteer')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 px-8 py-4 rounded-full font-bold transition flex items-center justify-center gap-2 btn-mobile shadow-lg">
+                        <i class="fas fa-user-friends"></i> Ser Voluntário
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Estatísticas Gerais -->
+        <section class="py-12 px-4">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-2xl bg-white shadow-sm text-center border">
+                    <p class="text-blue-600 font-bold text-2xl mb-1">R$ 452.900</p>
+                    <p class="text-gray-500 text-xs font-semibold uppercase tracking-wider">Total Arrecadado</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white shadow-sm text-center border">
+                    <p class="text-green-600 font-bold text-2xl mb-1">128</p>
+                    <p class="text-gray-500 text-xs font-semibold uppercase tracking-wider">ONGs Verificadas</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white shadow-sm text-center border">
+                    <p class="text-purple-600 font-bold text-2xl mb-1">12.450</p>
+                    <p class="text-gray-500 text-xs font-semibold uppercase tracking-wider">Vidas Impactadas</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOVO: Onde já ajudamos -->
+        <section class="py-16 px-4 bg-white">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-4 text-gray-900">Nossa Presença pelo Brasil</h2>
+                    <p class="text-gray-500 max-w-2xl mx-auto">Veja alguns dos projetos que ganharam vida através da generosidade da nossa rede de doadores.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Projeto 1 -->
+                    <div class="group">
+                        <div class="overflow-hidden rounded-2xl mb-4 h-64 shadow-md">
+                            <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="Escola revitalizada" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                        </div>
+                        <h4 class="font-bold text-lg text-blue-900 mb-2">Educação no Sertão</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed">Revitalizamos 3 escolas rurais no interior da Bahia, fornecendo painéis solares, cisternas e material pedagógico novo para mais de 450 crianças.</p>
+                    </div>
+                    <!-- Projeto 2 -->
+                    <div class="group">
+                        <div class="overflow-hidden rounded-2xl mb-4 h-64 shadow-md">
+                            <img src="https://s2.glbimg.com/M-1HiDk7iATIH6-QZOoPIUjCPY0=/560x430/e.glbimg.com/og/ed/f/original/2017/10/09/img_1634_1.jpg" alt="Comunidade ribeirinha" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                        </div>
+                        <h4 class="font-bold text-lg text-green-700 mb-2">Água Pura na Amazônia</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed">Através de doações direcionadas à saúde, instalamos sistemas de filtragem de água em comunidades ribeirinhas, reduzindo em 80% as doenças infecciosas locais.</p>
+                    </div>
+                    <!-- Projeto 3 -->
+                    <div class="group">
+                        <div class="overflow-hidden rounded-2xl mb-4 h-64 shadow-md">
+                            <img src="https://images.unsplash.com/photo-1548191265-cc70d3d45ba1?auto=format&fit=crop&w=600&q=80" alt="Abrigo de animais" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                        </div>
+                        <h4 class="font-bold text-lg text-orange-600 mb-2">Refúgio Animal</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed">Apoiamos a expansão de um dos maiores abrigos de Minas Gerais, permitindo o resgate e tratamento de 200 novos animais abandonados por mês.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cards de Causas Interativos -->
+        <section class="py-12 bg-gray-100 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-2 text-gray-900">Causas que Apoiamos</h2>
+                    <p class="text-gray-500 text-sm">Clique em uma causa para ser direcionado à doação.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <div onclick="quickDonate('Alimentação')" class="cause-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 flex flex-col">
+                        <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=400" class="h-40 w-full object-cover" alt="Alimentação">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-blue-600 mb-2">Alimentação</h3>
+                            <p class="text-xs text-gray-600 mb-4 leading-relaxed">Garantimos cestas básicas para famílias em vulnerabilidade extrema.</p>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-gray-500">Arrecadado: <span class="text-blue-600">R$ 45.000</span></span>
+                                    <span class="text-gray-400">Meta: R$ 60.000</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="quickDonate('Saúde')" class="cause-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 flex flex-col">
+                        <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=400" class="h-40 w-full object-cover" alt="Saúde">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-green-600 mb-2">Saúde</h3>
+                            <p class="text-xs text-gray-600 mb-4 leading-relaxed">Apoio para medicamentos e infraestrutura médica em comunidades isoladas.</p>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-gray-500">Arrecadado: <span class="text-green-600">R$ 12.500</span></span>
+                                    <span class="text-gray-400">Meta: R$ 50.000</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-600 h-2 rounded-full progress-bar" style="width: 25%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="quickDonate('Educação')" class="cause-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 flex flex-col">
+                        <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=400" class="h-40 w-full object-cover" alt="Educação">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-purple-600 mb-2">Educação</h3>
+                            <p class="text-xs text-gray-600 mb-4 leading-relaxed">Material escolar e incentivo ao aprendizado para jovens talentos.</p>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-gray-500">Arrecadado: <span class="text-purple-600">R$ 36.000</span></span>
+                                    <span class="text-gray-400">Meta: R$ 40.000</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-purple-600 h-2 rounded-full progress-bar" style="width: 90%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="quickDonate('Proteção Animal')" class="cause-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 flex flex-col">
+                        <img src="https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=400" class="h-40 w-full object-cover" alt="Animal">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-orange-600 mb-2">Proteção Animal</h3>
+                            <p class="text-xs text-gray-600 mb-4 leading-relaxed">Suporte a abrigos e campanhas de vacinação animal em todo o país.</p>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-gray-500">Arrecadado: <span class="text-orange-600">R$ 8.200</span></span>
+                                    <span class="text-gray-400">Meta: R$ 20.000</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-orange-600 h-2 rounded-full progress-bar" style="width: 41%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ABA: DOAR -->
+    <main id="tab-donate" class="tab-content py-12 px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold mb-2">Fazer uma Doação</h2>
+                <p class="text-gray-600">Contribua para transformar realidades através de causas verificadas.</p>
+            </div>
+
+            <!-- Passo 1: Escolha da Causa -->
+            <div class="mb-12">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">1</span>
+                    Selecione a Causa que deseja apoiar
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div onclick="selectCause('Alimentação', this)" data-cause="Alimentação" class="card-select p-4 rounded-xl cursor-pointer flex flex-col items-center text-center gap-3">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-xl">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <p class="font-bold text-sm text-gray-800">Alimentação</p>
+                    </div>
+                    <div onclick="selectCause('Saúde', this)" data-cause="Saúde" class="card-select p-4 rounded-xl cursor-pointer flex flex-col items-center text-center gap-3">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 text-xl">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <p class="font-bold text-sm text-gray-800">Saúde</p>
+                    </div>
+                    <div onclick="selectCause('Educação', this)" data-cause="Educação" class="card-select p-4 rounded-xl cursor-pointer flex flex-col items-center text-center gap-3">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 text-xl">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <p class="font-bold text-sm text-gray-800">Educação</p>
+                    </div>
+                    <div onclick="selectCause('Proteção Animal', this)" data-cause="Proteção Animal" class="card-select p-4 rounded-xl cursor-pointer flex flex-col items-center text-center gap-3">
+                        <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 text-xl">
+                            <i class="fas fa-paw"></i>
+                        </div>
+                        <p class="font-bold text-sm text-gray-800">Causa Animal</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passo 2: Valores -->
+            <div class="mb-12">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">2</span>
+                    Escolha o Valor da Contribuição
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button onclick="selectVal(30, this)" class="val-btn py-4 border-2 rounded-xl font-bold hover:bg-blue-50 transition border-gray-200">R$ 30</button>
+                    <button onclick="selectVal(50, this)" class="val-btn py-4 border-2 rounded-xl font-bold hover:bg-blue-50 transition border-gray-200">R$ 50</button>
+                    <button onclick="selectVal(100, this)" class="val-btn py-4 border-2 rounded-xl font-bold hover:bg-blue-50 transition border-gray-200">R$ 100</button>
+                    <input type="number" id="custom-val" placeholder="Outro R$" class="py-4 px-4 border-2 rounded-xl font-bold focus:border-blue-500 outline-none">
+                </div>
+            </div>
+
+            <!-- Passo 3: Pagamento -->
+            <div class="mb-12">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">3</span>
+                    Forma de Pagamento
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div onclick="selectPayment('PIX', this)" class="payment-card p-4 rounded-xl flex items-center gap-3">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <p class="font-bold text-sm">PIX</p>
+                    </div>
+                    <div onclick="selectPayment('Cartão de Crédito', this)" class="payment-card p-4 rounded-xl flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <p class="font-bold text-sm">Cartão de Crédito</p>
+                    </div>
+                    <div onclick="selectPayment('Boleto', this)" class="payment-card p-4 rounded-xl flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gray-100 text-gray-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <p class="font-bold text-sm">Boleto Bancário</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="confirmDonation()" class="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-xl hover:bg-blue-700 shadow-lg transition-all flex items-center justify-center gap-3">
+                <i class="fas fa-heart"></i> Confirmar Doação
+            </button>
+        </div>
+    </main>
+
+    <!-- ABA: SER VOLUNTÁRIO -->
+    <main id="tab-volunteer" class="tab-content py-12 px-4">
+        <div class="max-w-3xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-gray-200">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Seja um Voluntário</h2>
+                <p class="text-gray-600 mt-2">Doe seu tempo e suas habilidades para quem precisa.</p>
+            </div>
+
+            <form class="space-y-5" onsubmit="event.preventDefault(); showFeedback('Candidatura Enviada!', 'Obrigado por querer ajudar! Nossa equipe entrará em contato para agendar uma conversa.')">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nome Completo</label>
+                        <input type="text" placeholder="Como podemos te chamar?" required class="w-full p-3 border rounded-xl outline-none focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">E-mail</label>
+                        <input type="email" placeholder="seu@email.com" required class="w-full p-3 border rounded-xl outline-none focus:border-blue-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Área de Interesse</label>
+                    <select required class="w-full p-3 border rounded-xl outline-none focus:border-blue-500 transition bg-white">
+                        <option value="">Onde você gostaria de atuar?</option>
+                        <option value="administrativo">Administrativo / Organização</option>
+                        <option value="campo">Trabalho de Campo / Local</option>
+                        <option value="digital">Digital (Redes Sociais, Design, TI)</option>
+                        <option value="eventos">Eventos e Campanhas</option>
+                        <option value="ensino">Aulas e Mentorias</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Conte um pouco sobre suas habilidades</label>
+                    <textarea placeholder="O que você sabe fazer e como gostaria de contribuir?" required class="w-full p-3 border rounded-xl h-28 outline-none focus:border-blue-500 transition"></textarea>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-600">
+                    <input type="checkbox" required id="terms-v" class="w-4 h-4 rounded border-gray-300">
+                    <label for="terms-v">Estou ciente de que o trabalho voluntário não gera vínculo empregatício.</label>
+                </div>
+                <button class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition shadow-md">
+                    Enviar Candidatura
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ABA: PEDIR AJUDA -->
+    <main id="tab-help" class="tab-content py-12 px-4">
+        <div class="max-w-2xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-gray-200">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Solicitar Apoio</h2>
+                <p class="text-gray-600 mt-2">Conte sua história para que possamos conectar você à ajuda certa.</p>
+            </div>
+
+            <form class="space-y-5" onsubmit="event.preventDefault(); showFeedback('Solicitação Enviada!', 'Nossa equipe irá analisar seu pedido e entrará em contato em breve.')">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nome Completo</label>
+                        <input type="text" placeholder="Nome completo" required class="w-full p-3 border rounded-xl outline-none focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">WhatsApp</label>
+                        <input type="tel" placeholder="(00) 00000-0000" required class="w-full p-3 border rounded-xl outline-none focus:border-blue-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Tipo de Necessidade</label>
+                    <select id="help-type-select" required class="w-full p-3 border rounded-xl outline-none focus:border-blue-500 transition bg-white">
+                        <option value="">Selecione uma opção</option>
+                        <option value="alimentacao">Alimentação / Cesta Básica</option>
+                        <option value="saude">Saúde / Medicamentos</option>
+                        <option value="educacao">Educação / Material Escolar</option>
+                        <option value="moradia">Apoio para Moradia</option>
+                        <option value="outro">Outros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Conte como podemos ajudar</label>
+                    <textarea placeholder="Explique brevemente sua situação..." required class="w-full p-3 border rounded-xl h-32 outline-none focus:border-blue-500 transition"></textarea>
+                </div>
+                <button class="w-full bg-blue-900 text-white py-4 rounded-xl font-bold hover:bg-black transition shadow-md">
+                    Enviar Solicitação
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ABA: REGISTRAR ONG (Melhorada) -->
+    <main id="tab-register" class="tab-content py-12 px-4">
+        <div class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-gray-200">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fas fa-building"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Registrar sua Instituição</h2>
+                <p class="text-gray-600 mt-2">Dê visibilidade ao seu projeto e conquiste novos apoiadores.</p>
+            </div>
+
+            <form class="space-y-6" onsubmit="event.preventDefault(); showFeedback('Registro em Análise!', 'Entraremos em contato para validar os documentos da instituição e liberar o perfil de doação.')">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Dados Básicos -->
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-gray-800 border-b pb-2">Dados da Instituição</h3>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nome da ONG</label>
+                            <input type="text" placeholder="Nome oficial" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition bg-gray-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">CNPJ</label>
+                            <input type="text" placeholder="00.000.000/0000-00" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition bg-gray-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Causa Principal</label>
+                            <select required class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition bg-gray-50">
+                                <option value="">Selecione</option>
+                                <option value="alimentacao">Alimentação</option>
+                                <option value="saude">Saúde</option>
+                                <option value="educacao">Educação</option>
+                                <option value="animal">Proteção Animal</option>
+                                <option value="meioambiente">Meio Ambiente</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Presença e Impacto -->
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-gray-800 border-b pb-2">Presença e Impacto</h3>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cidade / Estado</label>
+                            <input type="text" placeholder="Onde a ONG atua?" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition bg-gray-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Instagram / Site</label>
+                            <input type="text" placeholder="@ongexemplo ou link" class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition bg-gray-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Responsável</label>
+                            <input type="text" placeholder="Nome do representante" required class="w-full p-3 border rounded-xl outline-none focus:border-green-500 transition bg-gray-50">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nossa Missão (Visível para Doadores)</label>
+                    <textarea placeholder="Descreva brevemente o trabalho realizado e o impacto causado na comunidade..." required class="w-full p-3 border rounded-xl h-32 outline-none focus:border-green-500 transition bg-gray-50"></textarea>
+                    <p class="text-[10px] text-gray-400 mt-1">*Essa descrição ajudará os doadores a escolherem sua causa.</p>
+                </div>
+
+                <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-xl flex gap-3">
+                    <i class="fas fa-info-circle text-yellow-600 mt-1"></i>
+                    <p class="text-xs text-yellow-800">Após o envio, nossa equipe solicitará o estatuto social e documentos bancários via e-mail para garantir a segurança das transações.</p>
+                </div>
+
+                <button class="w-full bg-green-600 text-white py-4 rounded-xl font-bold hover:bg-green-700 transition shadow-md flex items-center justify-center gap-2">
+                    <i class="fas fa-check-circle"></i> Solicitar Credenciamento
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-hand-holding-heart text-blue-400"></i>
+                <span class="font-bold text-xl tracking-tighter">UniãoSolidária</span>
+            </div>
+            <div class="flex gap-6 text-gray-400">
+                <a href="#" class="hover:text-white transition"><i class="fab fa-instagram text-xl"></i></a>
+                <a href="#" class="hover:text-white transition"><i class="fab fa-facebook text-xl"></i></a>
+                <a href="#" class="hover:text-white transition"><i class="fab fa-twitter text-xl"></i></a>
+            </div>
+            <p class="text-gray-500 text-xs">Transparência auditada por UniãoSolidária © 2024</p>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 id="modal-title" class="text-xl font-bold mb-2">Sucesso</h3>
+            <p id="modal-msg" class="text-gray-600 mb-6 text-sm"></p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedCause = '';
+        let selectedValue = 0;
+        let selectedPaymentMethod = '';
+
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${id}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function quickDonate(causeName) {
+            showTab('donate');
+            setTimeout(() => {
+                const option = document.querySelector(`[data-cause="${causeName}"]`);
+                if (option) option.click();
+            }, 100);
+        }
+
+        function selectCause(name, el) {
+            document.querySelectorAll('.card-select').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedCause = name;
+        }
+
+        function selectVal(val, el) {
+            document.querySelectorAll('.val-btn').forEach(b => b.classList.remove('bg-blue-600', 'text-white', 'border-blue-600'));
+            el.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+            selectedValue = val;
+            document.getElementById('custom-val').value = '';
+        }
+
+        function selectPayment(method, el) {
+            document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedPaymentMethod = method;
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+            document.getElementById('notif-dot').classList.add('hidden');
+        }
+
+        function confirmDonation() {
+            const custom = document.getElementById('custom-val').value;
+            const finalVal = custom || selectedValue;
+
+            if(!selectedCause) return showFeedback('Atenção', 'Escolha uma causa para apoiar.');
+            if(!finalVal) return showFeedback('Atenção', 'Escolha o valor da doação.');
+            if(!selectedPaymentMethod) return showFeedback('Atenção', 'Selecione uma forma de pagamento.');
+
+            showFeedback('Sucesso!', `Doação de R$ ${finalVal} para "${selectedCause}" via ${selectedPaymentMethod} recebida com sucesso!`);
+        }
+
+        function showFeedback(title, msg) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-msg').innerText = msg;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            showTab('home');
+        }
+    </script>
+</body>
+</html>
